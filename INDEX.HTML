@@ -1,0 +1,978 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debate 2026 | Simulador de ensayo</title>
+
+<style>
+:root{
+  --red:#a91f36;
+  --blue:#183c65;
+  --bg:#f0f3f8;
+  --ink:#172538;
+  --muted:#65748a;
+  --line:#dbe2ec;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+header{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:22px 5%;
+}
+header small{
+  letter-spacing:3px;
+  color:var(--red);
+  font-weight:bold;
+}
+h1{
+  font-size:clamp(24px,4vw,40px);
+  margin:10px 0;
+}
+header p{color:var(--muted);margin:0}
+main{
+  max-width:1380px;
+  margin:auto;
+  padding:24px;
+}
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+button,select{
+  font:inherit;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px 16px;
+}
+button{
+  background:white;
+  color:var(--blue);
+  cursor:pointer;
+  font-weight:600;
+}
+button:hover{background:#e8eef7}
+button.primary{
+  background:var(--blue);
+  color:white;
+  border-color:var(--blue);
+}
+button.active{
+  background:var(--red);
+  color:white;
+  border-color:var(--red);
+}
+button:disabled{
+  opacity:.4;
+  cursor:default;
+}
+.layout{
+  display:grid;
+  grid-template-columns:minmax(280px,360px) 1fr;
+  gap:22px;
+  align-items:start;
+}
+.panel{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:22px;
+  box-shadow:0 8px 28px #152f4510;
+}
+.stage{
+  position:sticky;
+  top:16px;
+}
+.scene{
+  background:radial-gradient(ellipse at center,#fff,#e5ebf4);
+  border-radius:16px;
+  overflow:hidden;
+}
+.scene svg{
+  width:100%;
+  max-height:480px;
+  display:block;
+}
+.pose{
+  font-size:14px;
+  color:var(--muted);
+  text-align:center;
+  padding:10px;
+}
+.timer{
+  font-size:42px;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+  font-weight:700;
+  margin:12px 0;
+}
+.timer.expired{color:var(--red)}
+.buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+}
+.buttons button{
+  flex:1;
+  min-width:100px;
+}
+.kicker{
+  color:var(--red);
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:1px;
+}
+h2{font-size:28px;margin:12px 0}
+.speech{
+  font-size:25px;
+  line-height:1.7;
+  padding:24px;
+  margin:18px 0;
+  background:#f6f8fc;
+  border-left:4px solid var(--blue);
+  border-radius:10px;
+  white-space:pre-line;
+}
+.progress{
+  height:7px;
+  border-radius:10px;
+  background:#e8edf3;
+  overflow:hidden;
+}
+.progress div{
+  height:100%;
+  background:var(--blue);
+  transition:width .3s;
+}
+.guide{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin:20px 0;
+}
+.guide article{
+  padding:16px;
+  background:#fafbfe;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.guide strong{color:var(--blue)}
+.guide p{
+  margin:9px 0 0;
+  line-height:1.5;
+  color:#475569;
+}
+nav{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+select{
+  width:100%;
+  background:white;
+  margin-top:14px;
+}
+details{
+  margin-top:20px;
+  background:white;
+  border:1px solid var(--line);
+  padding:20px;
+  border-radius:14px;
+  line-height:1.7;
+}
+summary{cursor:pointer;font-weight:700}
+.note{
+  font-size:13px;
+  line-height:1.6;
+  color:var(--muted);
+}
+body.dark{
+  --bg:#101722;
+  --ink:#e6edf7;
+  --line:#354358;
+  --muted:#a3b3ca;
+}
+body.dark header,
+body.dark .panel,
+body.dark details{
+  background:#1c2737;
+}
+body.dark .speech,
+body.dark .guide article{
+  background:#253348;
+}
+body.dark .guide p,
+body.dark .guide strong{color:#dce6f3}
+@media(max-width:800px){
+  main{padding:12px}
+  .layout{grid-template-columns:1fr}
+  .stage{position:static}
+  .scene svg{max-height:320px}
+  .speech{font-size:21px;padding:16px}
+  .guide{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <small>AMAZONAS · 2026</small>
+  <h1>Simulador interactivo de debate</h1>
+  <p>Documento de ensayo y práctica de expresión oral</p>
+</header>
+
+<main>
+
+<div class="tabs">
+  <button onclick="goBlock(0)">01. Presentación</button>
+  <button onclick="goBlock(1)">02. Exposición</button>
+  <button onclick="goBlock(2)">03. Respuesta</button>
+  <button onclick="goBlock(3)">04. Pregunta</button>
+  <button onclick="document.body.classList.toggle('dark')">◐ Modo oscuro</button>
+</div>
+
+<div class="layout">
+
+<section class="panel stage">
+
+<div class="scene">
+
+<svg viewBox="0 0 320 450" xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+  <linearGradient id="shirt">
+    <stop stop-color="#dce3ea"/>
+    <stop offset=".5" stop-color="#ffffff"/>
+    <stop offset="1" stop-color="#d7dfe8"/>
+  </linearGradient>
+
+  <linearGradient id="jeans">
+    <stop stop-color="#1d3a59"/>
+    <stop offset=".5" stop-color="#4d7299"/>
+    <stop offset="1" stop-color="#244666"/>
+  </linearGradient>
+
+  <linearGradient id="skin">
+    <stop stop-color="#df9b79"/>
+    <stop offset="1" stop-color="#f2bd9c"/>
+  </linearGradient>
+
+  <clipPath id="headClip">
+    <ellipse cx="160" cy="93" rx="62" ry="73"/>
+  </clipPath>
+</defs>
+
+<ellipse cx="160" cy="429" rx="91" ry="12" fill="#bcc8d8"/>
+
+<g id="character">
+
+<!-- Piernas -->
+
+<path d="M114 295 L158 295 L155 400
+Q130 410 111 400 Z" fill="url(#jeans)"/>
+
+<path d="M160 295 L205 295 L210 400
+Q187 410 165 400 Z" fill="url(#jeans)"/>
+
+<!-- Zapatos -->
+
+<path d="M111 390 Q143 386 155 397 L156 418
+Q112 429 95 416 Q90 406 111 390"
+fill="#78472e"/>
+
+<path d="M166 396 Q193 387 210 394
+Q233 411 220 421 L164 421 Z"
+fill="#78472e"/>
+
+<!-- Cuello -->
+
+<rect x="143" y="141" width="34" height="35" rx="12"
+fill="url(#skin)"/>
+
+<!-- Camisa -->
+
+<path d="M123 157 L141 152 L160 172
+L179 152 L197 157
+Q219 174 217 209
+L205 301 L115 301 L103 209
+Q100 174 123 157"
+fill="url(#shirt)" stroke="#c8d0dc"/>
+
+<path d="M141 154 L160 174 L145 184 L132 159"
+fill="#f8fafc" stroke="#c3cbd5"/>
+
+<path d="M179 154 L160 174 L175 184 L188 159"
+fill="#f8fafc" stroke="#c3cbd5"/>
+
+<path d="M160 175 L160 299" stroke="#cbd2dd"/>
+
+<g fill="#b9c3cf">
+<circle cx="160" cy="192" r="2.8"/>
+<circle cx="160" cy="215" r="2.8"/>
+<circle cx="160" cy="238" r="2.8"/>
+<circle cx="160" cy="261" r="2.8"/>
+<circle cx="160" cy="284" r="2.8"/>
+</g>
+
+<text x="133" y="201" fill="#a91f36"
+font-size="8" text-anchor="middle" font-weight="bold">Amílcar</text>
+<text x="133" y="211" fill="#183c65"
+font-size="8" text-anchor="middle" font-weight="bold">Díaz</text>
+
+<path d="M188 194
+C177 179 165 194 174 205
+L188 217 L202 205
+C212 194 198 181 188 194"
+stroke="#b92739" stroke-width="2" fill="none"/>
+
+<text x="188" y="200" font-size="5.5"
+font-weight="bold" text-anchor="middle" fill="#183c65">SOMOS</text>
+<text x="188" y="207" font-size="6.5"
+font-weight="bold" text-anchor="middle" fill="#183c65">PERÚ</text>
+
+<!-- Cinturón -->
+
+<rect x="114" y="295" width="92" height="10"
+rx="3" fill="#8c5033"/>
+
+<rect x="150" y="294" width="20" height="12"
+rx="3" fill="#b6bec7" stroke="#687582"/>
+
+<!-- Brazos articulados: no están fijos en la imagen -->
+
+<path id="leftSleeve" stroke="url(#shirt)"
+stroke-width="29" stroke-linecap="round" fill="none"/>
+
+<path id="leftForearm" stroke="url(#skin)"
+stroke-width="19" stroke-linecap="round" fill="none"/>
+
+<g id="leftHand">
+  <ellipse cx="0" cy="0" rx="11" ry="13" fill="url(#skin)"/>
+  <path d="M-8 -5 L-10 -15
+  M-3 -9 L-3 -20
+  M3 -9 L3 -20
+  M8 -5 L9 -15"
+  stroke="#e9ad89" stroke-width="5.5"
+  stroke-linecap="round"/>
+</g>
+
+<path id="rightSleeve" stroke="url(#shirt)"
+stroke-width="29" stroke-linecap="round" fill="none"/>
+
+<path id="rightForearm" stroke="url(#skin)"
+stroke-width="19" stroke-linecap="round" fill="none"/>
+
+<g id="rightHand">
+  <ellipse cx="0" cy="0" rx="11" ry="13" fill="url(#skin)"/>
+  <path d="M-8 -5 L-10 -15
+  M-3 -9 L-3 -20
+  M3 -9 L3 -20
+  M8 -5 L9 -15"
+  stroke="#e9ad89" stroke-width="5.5"
+  stroke-linecap="round"/>
+</g>
+
+<!-- Rostro incorporado directamente en el HTML -->
+
+<image
+  x="96" y="15" width="128" height="148"
+  clip-path="url(#headClip)"
+  preserveAspectRatio="xMidYMid slice"
+  href="data:image/webp;base64,UklGRhQFAABXRUJQVlA4IAgFAADQHgCdASpoAHgAPtlcp0woJSOiMTPLYQAbCUAZ3JOA5z7dvJzriocFyEKQsWvBtbZUG5tY9t9lLJB09zr0ZZ9vuyUcXyXNtR1r4PeIYFSK/+eMeQzeRD4HyZQvvi9CTNAaRvv9Ad8EoQLzqru6AQXA7cqMCWdH/2HEg+0wKU+MdS2lGIzFwsyhYXzMXsjKR77sYpfezdj53nLsJcXve6tXUESZpPRB2837ChG08x1+EgCElZlCCLwWdcsQD/NQ8uYxXtBgHreZZFHa4dzW8+2f98p1KaxjTgIAcVtoW+PsM3pNNtzvT6GAetm4jDpwl0UrDb9i/0wBxQiGJg0InwAA/vPBZghT/YDRyezmteaL9E3k2lpYzRpsHO3lUQ6B/g/o748AmwiGMplrhOXvZcRNIWW1K1F+EHXJNAvd5xu4taHdAwPE/G79PBjJolc+MmR47mVHMEa5FLULof+jOtZbw9oqQ/tvr8aMOEJuMa55vuh/eIABhF7SN6m+rG1+ArZ7ZpSlsulZ8f/nw0WCRjWnEk4k69sUuHvlQRupKDjZjZthwH3go6x1Pi+cWtW7u7C6FgCAe4Q0IUq6HuKU0SQmAMHINPKxjtRXgxRGK8uqEnGkQsdS/uBv2l9BP7cpDNXskbKPN5c0Fd2jR3U6Ls3jSWOptqMciGm8CeRFrxMiRGZDr/sKkzq/K7HruEQ3vmEANH6itNYjVWiHeXr2eto3e8UgwYukq/b+6TU7XKuTfe3Y9ZVZb93y0OIOiK830i5bQgBawiNDFNyVUqBaWfukBlCGVrsEbQaB0b5BUVCflWNk4NnS815tcCo1rYnQY7lohn/v1oXFB5v4yMaXhb29LDf6FUJYYV+We7sNdFD7gLqITHuqrxIo0CBi/ELHnKR663ANU9AB6ckbeaaIjl20HjGeF2oWpLyFKX5DqrnGTsbMDO/Vq6KFbrNqb+SqKYfNE9tQ9VGSZhceQax0+GzyACdzSaE1urQSqXs1nyfUf/u3ggiczUhSHGU80RxICBIuO9rypTlUuVBs5AD4tU3C6OZBaD/eU8oy53AM36uW1YmkC4qRBLDwWpKj5OyOhPzSq2Nfj+x8U0Ta4ASmDNiOTCFM41FG+t0Xt5Od4kXy+KMIMGZ49X0Mr3+cn1tzsTtH57f2W7/OwvWHzW0mGElzo/lfg+rrvjpHNafNanam1p+KMY6zXseTQnZlw2ASZZaN917tdAMtZG1C+HS3I0xaZ6vfD6CM9veUUmV0DXakHQrHdY+/Pu0eMS+HpX/ux68NiYdbRARwI/vE6iMVrnvpnaQ/S0fTDhw1CPSaJtI0g+k77Uyh5TlAlbh1dLRd61EZUIbio4waWHfeqfSzQpglh50XRtxzSoRlnV2aXYc05rdn41l2Fpdz9mSpV2CzetxgyHXUzI/a8aNiflFCWUUpnLM80uoSuZov5JSHDTdBWeCEZy1CwVqXLHDHDTmxtXWr2exik9SOXOtDFhPjMyVK8aXfk8vEAJrS2Xb2z6HQnaY+J7/2ZXse+GTLe69ZeL6MLj7EO+6daNyoi+bXfxYYOCqVVGxuRCJ1vDtbJGtAckSvzHeqUFb4/Y0A2hC5V7GA3ln4zATXvspNmQAcByr/adskyzNZ4QND9C9Cjz/i1r/vjF4d/3K6HZTbiX/xDiwCLt0Dcd1u61U/UZLnpZnsR/qZ0B9CzTIt8m6hcQ6ApknR/FUCYAAA"/>
+
+</g>
+</svg>
+
+<div id="poseName" class="pose">Postura de ensayo</div>
+</div>
+
+<div class="timer" id="timer">02:00</div>
+
+<div class="buttons">
+  <button class="primary" onclick="startTimer()">▶ Iniciar</button>
+  <button onclick="pauseTimer()">Ⅱ Pausar</button>
+  <button onclick="resetTimer()">↻ Reiniciar</button>
+</div>
+
+<div class="buttons" style="margin-top:10px">
+  <button onclick="speak()">🔊 Escuchar</button>
+  <button onclick="stopAudio()">■ Detener audio</button>
+  <button onclick="animateGesture()">↻ Repetir gesto</button>
+</div>
+
+</section>
+
+<section class="panel">
+
+<div class="kicker" id="blockName"></div>
+
+<h2 id="stepTitle"></h2>
+
+<p class="note" id="stepCount"></p>
+
+<div class="progress">
+  <div id="progressBar"></div>
+</div>
+
+<div class="speech" id="speech"></div>
+
+<div class="guide">
+
+  <article>
+    <strong>POSICIÓN CORPORAL</strong>
+    <p>Espalda recta, hombros relajados y pies firmes.</p>
+  </article>
+
+  <article>
+    <strong>MANOS</strong>
+    <p id="gestureDescription"></p>
+  </article>
+
+  <article>
+    <strong>RESPIRACIÓN Y VOZ</strong>
+    <p>Respira naturalmente. Mantén una pronunciación clara y evita acelerar.</p>
+  </article>
+
+  <article>
+    <strong>AUTOEVALUACIÓN</strong>
+    <p><label><input type="checkbox" id="done"> Párrafo practicado.</label></p>
+  </article>
+
+</div>
+
+<nav>
+  <button id="prev" onclick="move(-1)">← Anterior</button>
+  <button onclick="toggleSpeech()">Mostrar / ocultar texto</button>
+  <button id="next" class="primary" onclick="move(1)">Siguiente →</button>
+</nav>
+
+<select id="jump" onchange="go(Number(this.value))"></select>
+
+<div class="buttons" style="margin-top:14px">
+  <button onclick="changeFont(-2)">A−</button>
+  <button onclick="changeFont(2)">A+</button>
+  <button onclick="window.print()">Imprimir</button>
+</div>
+
+</section>
+
+</div>
+
+<details open>
+<summary>Puntos discutidos en la reunión del 12 de noviembre</summary>
+
+<p><b>00:00 — Organización:</b> titular los puntos claves de la exposición y distinguir el comienzo y el final de cada tema.</p>
+
+<p><b>00:59 — Saludo y presentación:</b> identificación personal y referencia al momento clave para Amazonas.</p>
+
+<p><b>01:50 — Tiempo:</b> considerar la duración de la intervención, la extensión del saludo y la dificultad de memorizar el discurso.</p>
+
+<p><b>02:25 — Presentación personal:</b> la transcripción registra la propuesta de presentarse y solicitar el cargo de gobernador regional.</p>
+
+<p><b>02:57 — Dicotomía:</b> la reunión registra el contraste entre el futuro y el atraso.</p>
+
+<p class="note">
+La transcripción proporcionada termina en 02:57.
+Los siguientes bloques proceden del archivo DEBATE 1 PARTE.txt.
+</p>
+
+</details>
+
+<details>
+<summary>Consultar el discurso original completo</summary>
+<div id="fullSpeech" style="white-space:pre-line"></div>
+</details>
+
+<p class="note">
+Material de ensayo basado en los documentos proporcionados.
+Las cifras, propuestas y acusaciones del discurso original
+no han sido verificadas independientemente.
+Los movimientos corporales son demostraciones ilustrativas.
+</p>
+
+</main>
+
+<script>
+
+// ===================================================
+// DISCURSO ORIGINAL
+// ===================================================
+
+const original = `PRESENTACIÓN 2 MINUTOS
+
+A MI QUERIDA REGIÓN DE AMAZONAS, UN CORDIAL SALUDO. EN ESPECIAL A TODOS AQUELLOS HOMBRES Y MUJERES QUE HACEN GRANDE ESTA TIERRA BENDECIDA POR DIOS Y PROTEGIDA BAJO EL MANTO DE NUESTRA MAMÁ ASUNTA.
+SOY AMÍLCAR DÍAZ, Y HOY VENGO A SOLICITARTE A TI, PAISANO, EL TRABAJO MÁS RETADOR DE MI CARRERA PROFESIONAL: SER GOBERNADOR REGIONAL EN UN MOMENTO CLAVE PARA AMAZONAS.
+SÍ, ESTE ES UN MOMENTO CLAVE PARA LOS AMAZONENSES: PORQUE TENEMOS QUE ELEGIR ENTRE EL FUTURO O EL ATRASO, ENTRE EL DESARROLLO O EL RETROCESO, ENTRE LAS GRANDES OBRAS O LA REPARTICIÓN DE OBRAS.
+ESO ES LO QUE REPRESENTA ESA OTRA OPCIÓN POLÍTICA Y ELLOS LO SABEN.
+NOSOTROS, SIN EMBARGO, SABEMOS QUE SOMOS ESA TRANSFORMACIÓN QUE AMAZONAS NECESITA. SOMOS ESE IMPULSO QUE SACARÁ A MILES DE PERSONAS DE LA POBREZA Y HARÁ DE LOS JÓVENES LOS FUTUROS EMPRESARIOS Y LÍDERES DE NUESTRA REGIÓN.
+COMO INGENIERO CIVIL TE GARANTIZO, A TI HERMANO AMAZONENSE, OBRAS DESDE LOS PRIMEROS DÍAS DE MI GOBIERNO.
+COMO HIJO DE UNOS PADRE EJEMPLARES TE GARANTIZO UN GOBIERNO CON ROSTRO HUMANO Y SENSIBILIDAD POR LOS MÁS POBRES DE NUESTRAS SIETE PROVINCIAS: DESDE CONDORCANQUI HASTA CHACHAPOYAS, PASANDO POR BAGUA, BONGARÁ, LUYA, RODRÍGUEZ DE MENDOZA Y LA OLVIDADA UTCUBAMBA.
+Y COMO PADRE TE GARANTIZO QUE SACARÉ ADELANTE A TUS HIJOS COMO SI FUERAN LOS MÍOS.
+YO SALUDO QUE EL SEÑOR HERNÁNDEZ ESTÉ ACÁ OBLIGADO POR EL JURADO NACIONAL DE ELECCIONES. YA QUE EN MÁS DE UNA OCASIÓN LO INVITARON A DEBATIR LOS ESTUDIANTES UNIVERSITARIOS, LOS SINDICATOS Y EL PUEBLO ORGANIZADO, PERO SE CORRIÓ.
+HOY AMAZONAS NO NECESITA DIVISIONISMO, NECESITA UN LÍDER QUE DÉ LA CARA, NECESITA UN SOLO DISCURSO, UNA SOLA OPCIÓN POLÍTICA, UN SOLO CORAZÓN, EL CORAZÓN DE SOMOS PERÚ.
+
+EXPOSICIÓN
+
+QUIERO SER MUY ENFÁTICO EN ESTO: YO AMÍLCAR DÍAZ VOY A TERMINAR LOS HOSPITALES QUE LA GENTE ESPERA EN BAGUA, CHACHAPOYAS, UTCUBAMBA Y BONGARÁ.
+Y NO CONTENTO CON ELLO, LLEVAREMOS BRIGADAS FLUVIALES A LAS ZONAS MÁS ALEJADAS, VARIAS VECES AL MES Y CON MÉDICOS ESPECIALISTAS. ESO AYUDARÁ DESCONGESTIONAR EL SISTEMA DE SALUD.
+NO ES POSIBLE QUE ACTUALMENTE SIETE DE CADA DIEZ ESTABLECIMIENTOS NO TENGAN MÉDICO PERMANENTE NI LABORATORIO. ESA REALIDAD VA A CAMBIAR PONIÉNDOLE CORAZÓN AL GOBIERNO REGIONAL DE AMAZONAS, PRINCIPALMENTE A LA SALUD, PORQUE SIN SALUD NO HAY CUERPO QUE AGUANTE TANTO.
+Y VOY A DECLARAR A LA ANEMIA ENEMIGO NÚMERO UNO DE LA REGIÓN, CREANDO UN PLAN DE ALIMENTACIÓN CON HIERRO, BUSCANDO A LAS MADRES E INCENTIVANDO A LOS COMEDORES POPULARES.
+NUESTRA TIERRA BENDITA NOS DARÁ LOS RECURSOS Y NOSOTROS LO PONDREMOS AL SERVICIO DE LA ALIMENTACIÓN DE NUESTROS NIÑOS.
+ASIMISMO, INICIAREMOS UN PLAN DE DESINTOXICACIÓN DE NUESTRA AGUA POTABLE DÁNDOLE EL NIVEL DE CLORO QUE NECESITA.
+EN EDUCACIÓN SEREMOS MÁS CONTUNDENTES QUE TODOS LOS GOBIERNOS QUE PASARON ANTERIORMENTE. NI UNA DENUNCIA DE ABUSO SEXUAL MÁS.
+DURANTE MIS PRIMEROS MESES DE GOBIERNO CENTRARÉ MIS ESFUERZOS EN RESCATAR A LAS NIÑAS DE LAS RESIDENCIAS ESTUDIANTILES DE CONDORCANQUI.
+CADA RESIDENCIA TENDRÁ UN CONTACTO EXTERNO QUE HABLE SU LENGUA Y UNA SUPERVISIÓN EN TIEMPO REAL.
+Y DESDE ESTA TRIBUNA LE DIGO A LOS DOCENTES QUE VAMOS A PAGAR SU DEUDA PARA QUE PUEDAN EJERCER SU TRABAJO SIN PREOCUPACIONES.
+EN LA ECONOMÍA APOSTARÉ POR LA AGRICULTURA Y LA PROMOCIÓN DE NUESTROS RECURSOS ORGÁNICOS, COMO NUESTRO CAFÉ.
+ESE CAFÉ QUE NOS ENORGULLESE SIEMPRE NO TIENE RIEGO FORMAL ACTUALMENTE. EL PRESUPUESTO DE ESTE AÑO DESTINA MENOS DE 10 MILLONES DE SOLES A NUESTRA PRINCIPAL FUENTE DE EXPORTACIÓN. ES DECIR, LE ESTAMOS DANDO MIGAJAS A NUESTROS CAFETALEROS Y ESO TIENE QUE CAMBIAR.
+NOSOTROS VAMOS A INVERTIR FUERTEMENTE EN PROYECTOS DE RIEGO Y PROMOVEREMOS CRÉDITOS A TRAVÉS DE PROCOMPITE PARA LAS ASOCIACIONES.
+DESDE YA LES DIGO A MIS HERMANOS AGRICULTORES: TENDRÁN MAQUINARIAS LAS 24 HORAS PARA EL MANTENIMIENTO PERMANENTE DE SUS CAMINOS VECINALES. NO SOLO CUANDO REVIENTAN Y SE VEN PERJUDICADOS.
+YO NO SERÉ COMO EL SEÑOR HERNÁNDEZ, QUE EN 2009, CUANDO ERA AUTORIDAD, SU GESTIÓN ADQUIRIÓ MAQUINARIAS POR DOS MILLONES DE SOLES, PERO ESTAS MAQUINARIAS JAMÁS AYUDARON A LOS QUE REALMENTE NECESITARON. ¿QUÉ CAMINO QUEDÓ ABIERTO? ¿DÓNDE ESTÁ EL GRAN RESULTADO? SERÍA BUENO QUE NOS RESPONDA, SEÑOR HERNÁNDEZ. ¿POR QUÉ NO LE PUSO ESE CARIÑO QUE TANTO PREGONA A LA NECESIDAD REAL DE SU PROPIO PUEBLO? ¿ASÍ QUIEREN QUE LE DEN UNA NUEVA OPORTUNIDAD?
+POR ESO, HOY VEO CON PROFUNDA PENA A JÓVENES QUE PRESTAN SU ROSTRO PARA DEFENDER A UNA PERSONA QUE TIENE SERIAS ACUSACIONES DE ROBO DE ELECTRICIDAD, APROPIACIÓN DE TERRENO A COSTAS DE ENGAÑOS Y UN ENTORNO CUESTIONADO POR LA MINERÍA Y HASTA ACUSACIONES DE ABUSO. JÓVENES NO SE DEJEN ENGAÑAR POR UN LOBO VESTIDO DE CORDERO.
+QUIERO QUE MI GOBIERNO SEA RECORDADO POR SER EL ÚNICO QUE APOSTÓ POR LOS TALENTOS HUMANOS. A LOS JÓVENES LES DIGO: VAMOS A DESARROLLAR SUS TALENTOS. EL DEPORTE, EL ARTE, LA CIENCIA, LA TECNOLOGÍA Y LAS NUEVAS IDEAS.
+NO DEJAREMOS QUE SE NOS ESCAPE EL BOOM DEL TURISMO. MIS JÓVENES AMAZONENSES DEBERÁN HABLAR INGLÉS Y TENER TODAS LAS FACILIDADES PARA EMPRENDER. ASIMISMO, GANARÁN EXPERIENCIA TRABAJANDO DE LA MANO CON NOSOTROS. NO MÁS FUGA DE TALENTOS.
+ES MOMENTO DE CONFIAR EN LA OPCIÓN DE LA TRANSFORMACIÓN Y ESO ES SOMOS PERÚ Y ESO ES AMÍLCAR DÍAZ.
+
+RESPUESTA
+
+SEÑOR HERNÁNDEZ, USTED ME SINDICA DE CONTINUISTA PORQUE NO ME PUEDE DECIR RATERO NI CORRUPTO, PORQUE NO LO SOY.
+PERO NO SE LO RESPONDO A USTED, PORQUE SU INTENCIÓN ES CONFUNDIR A LA GENTE Y CON FALSEDADES LLEGAR AL PODER. DE MÍ SIN EMBARGO MI INTENCIÓN ES HABLAR CON LA VERDAD A MI PUEBLO.
+SOMOS PERÚ HIZO UNA ALIANZA INSTITUCIONAL CON SENTIMIENTO AMAZONESE, PERO NO UN PACTO DE SILENCIO. MI VERDADERO PACTO ES CON EL PUEBLO: CON LOS AGRICULTORES, LOS TAXISTAS, LOS MÉDICOS Y ENFERMERAS, LAS MADRES DE FAMILIA, PROFESORES Y PERSONAS DE BAJOS RECURSOS. CON ELLOS TENGO UN PACTO QUE SE FIRMARÁ ESTE 6 DE DICIEMBRE.
+Y PARA QUE A NADIE LE QUEDE DUDAS: MI PRIMERA ACCIÓN EN LA PRIMERA SEMANA DE MI GOBIERNO, EN ENERO CUANDO JURE COMO GOBERNADOR DE LA REGIÓN, SERÁ UNA AUDITORÍA DE TRANSFERENCIA, OBRA POR OBRA.
+LA CONTRALORÍA ENCABEZARA ESA AUDITORÍA Y SERÁ TOTALMENTE TRANSPARENTE, VIRTUAL Y PÚBLICA.
+YO SEÑOR NO CARGARÉ LA MOCHILA DE NADIE. ESO SE LO DEJO A USTED, QUE LE HA DICHO AL PUEBLO QUIÉNES LE ACOMPAÑAN, QUÉ ROL CUMPLE EL EXMINISTRO DEL NEFASTO GOBIERNO DE DINA BOLUARTE, ROMULO MUCHO EN SU CAMPAÑA.
+SERÍA BUENO QUE APROVECHE ESTOS SEGUNDOS Y LE RINDA CUENTAS A LA POBLACIÓN SOBRE EL PRONTUARIO DE LAS PERSONAS QUE LO ACOMPAÑAN Y FINANCIAN SU CAMPAÑA.
+
+PREGUNTA
+
+SEÑOR HERNÁNDEZ: SEIS MILLONES QUINIENTOS SESENTA Y OCHO MIL SOLES QUEDARON SIN EJECUTAR EN SOLO DOS AÑOS DE SU GESTIÓN. DÍGALE A UTCUBAMBA, SIN RODEOS: ¿QUÉ OBRAS DEJARON DE HACERSE CON ESE DINERO Y POR QUÉ?`;
+
+// ===================================================
+// ORGANIZACIÓN DE LOS PÁRRAFOS
+// ===================================================
+
+const titles = [
+"Saludo inicial",
+"Presentación personal",
+"Momento clave y dicotomía",
+"Continuación del planteamiento",
+"Desarrollo",
+"Referencia profesional",
+"Referencia familiar y provincias",
+"Referencia a la paternidad",
+"Intervención sobre el otro candidato",
+"Cierre de la presentación",
+"Hospitales",
+"Brigadas fluviales",
+"Establecimientos de salud",
+"Anemia",
+"Alimentación infantil",
+"Agua potable",
+"Educación",
+"Residencias estudiantiles",
+"Supervisión",
+"Docentes",
+"Agricultura",
+"Café",
+"Riego y Procompite",
+"Maquinarias",
+"Gestión anterior",
+"Acusaciones mencionadas",
+"Talento humano",
+"Turismo",
+"Cierre de la exposición",
+"Continuismo",
+"Respuesta",
+"Alianza institucional",
+"Auditoría de transferencia",
+"Contraloría",
+"Entorno político",
+"Rendición de cuentas",
+"Pregunta presupuestal"
+];
+
+const names = [
+"PRESENTACIÓN 2 MINUTOS",
+"EXPOSICIÓN",
+"RESPUESTA",
+"PREGUNTA"
+];
+
+const steps = [];
+let block = 0;
+
+original.split("\n").forEach(line=>{
+  line=line.trim();
+  if(!line)return;
+
+  if(names.includes(line)){
+    block=names.indexOf(line);
+    return;
+  }
+
+  steps.push({
+    block,
+    text:line,
+    title:titles[steps.length] || "Lectura"
+  });
+});
+
+document.getElementById("fullSpeech").textContent=original;
+
+// ===================================================
+// POSICIONES ARTICULADAS
+// Coordenadas: codo X,Y y muñeca X,Y
+// ===================================================
+
+const poses = [
+{
+  name:"Brazos relajados",
+  left:[91,241,93,290],
+  right:[229,241,227,290],
+  description:"Mantén los brazos relajados junto al cuerpo."
+},
+{
+  name:"Palmas abiertas",
+  left:[73,224,44,194],
+  right:[247,224,276,194],
+  description:"Practica una apertura moderada de los brazos."
+},
+{
+  name:"Flexión de un brazo",
+  left:[89,239,94,282],
+  right:[237,229,206,190],
+  description:"Flexiona un brazo y conserva el otro relajado."
+},
+{
+  name:"Manos a media altura",
+  left:[83,235,125,214],
+  right:[237,235,195,214],
+  description:"Mantén las manos visibles, sin elevar los hombros."
+},
+{
+  name:"Movimiento lateral",
+  left:[73,219,42,203],
+  right:[230,241,208,255],
+  description:"Practica un movimiento lateral suave y vuelve a la posición inicial."
+},
+{
+  name:"Movimiento alternado",
+  left:[89,229,121,194],
+  right:[247,223,271,208],
+  description:"Alterna los movimientos de ambas manos de forma natural."
+},
+{
+  name:"Posición de descanso",
+  left:[91,244,143,270],
+  right:[229,244,177,270],
+  description:"Mantén las manos cerca del abdomen, sin tensión."
+}
+];
+
+const $=id=>document.getElementById(id);
+
+let current=0;
+let fontSize=25;
+let hidden=false;
+let completed=new Set();
+let timerHandle=null;
+let remaining=120;
+let elapsed=0;
+let limit=120;
+let animId=0;
+
+let currentPose={
+  left:[91,241,93,290],
+  right:[229,241,227,290]
+};
+
+function drawArm(side,coordinates){
+
+  const [ex,ey,hx,hy]=coordinates;
+
+  const sx=side==="left"?112:208;
+  const sy=180;
+
+  $(side+"Sleeve").setAttribute(
+    "d",`M${sx} ${sy} L${ex} ${ey}`
+  );
+
+  $(side+"Forearm").setAttribute(
+    "d",`M${ex} ${ey} L${hx} ${hy}`
+  );
+
+  const angle=Math.atan2(hy-ey,hx-ex)*180/Math.PI+90;
+
+  $(side+"Hand").setAttribute(
+    "transform",`translate(${hx},${hy}) rotate(${angle})`
+  );
+}
+
+function interpolate(start,end,t){
+  return start.map((value,index)=>{
+    return value+(end[index]-value)*t;
+  });
+}
+
+function drawPose(pose){
+  drawArm("left",pose.left);
+  drawArm("right",pose.right);
+  currentPose={
+    left:[...pose.left],
+    right:[...pose.right]
+  };
+}
+
+function animateTo(target,duration=650){
+
+  cancelAnimationFrame(animId);
+
+  const start={
+    left:[...currentPose.left],
+    right:[...currentPose.right]
+  };
+
+  const began=performance.now();
+
+  function frame(now){
+    const t=Math.min(1,(now-began)/duration);
+    const smooth=t*t*(3-2*t);
+
+    drawPose({
+      left:interpolate(start.left,target.left,smooth),
+      right:interpolate(start.right,target.right,smooth)
+    });
+
+    if(t<1){
+      animId=requestAnimationFrame(frame);
+    }
+  }
+
+  animId=requestAnimationFrame(frame);
+}
+
+function animateGesture(){
+  const pose=poses[current%poses.length];
+
+  $("poseName").textContent=pose.name;
+  $("gestureDescription").textContent=pose.description;
+
+  drawPose(poses[0]);
+  animateTo(pose,850);
+}
+
+// ===================================================
+// NAVEGACIÓN
+// ===================================================
+
+function render(){
+
+  const step=steps[current];
+
+  $("blockName").textContent=names[step.block];
+  $("stepTitle").textContent=step.title;
+  $("stepCount").textContent=
+    `Paso ${current+1} de ${steps.length} · ${completed.size} practicados`;
+
+  $("speech").textContent=step.text;
+  $("speech").style.visibility=hidden?"hidden":"visible";
+
+  $("progressBar").style.width=
+    ((current+1)/steps.length*100)+"%";
+
+  $("done").checked=completed.has(current);
+
+  $("jump").value=current;
+
+  $("prev").disabled=current===0;
+  $("next").disabled=current===steps.length-1;
+
+  document.querySelectorAll(".tabs button").forEach((button,index)=>{
+    button.classList.toggle("active",index===step.block);
+  });
+
+  animateGesture();
+}
+
+function go(index){
+
+  if(index<0 || index>=steps.length)return;
+
+  stopAudio();
+
+  const oldBlock=steps[current].block;
+  current=index;
+
+  if(oldBlock!==steps[current].block){
+    resetTimer();
+  }
+
+  render();
+}
+
+function move(direction){
+  go(current+direction);
+}
+
+function goBlock(block){
+  const index=steps.findIndex(step=>step.block===block);
+  if(index>=0)go(index);
+}
+
+function toggleSpeech(){
+  hidden=!hidden;
+  $("speech").style.visibility=hidden?"hidden":"visible";
+}
+
+function changeFont(amount){
+  fontSize=Math.max(16,Math.min(48,fontSize+amount));
+  $("speech").style.fontSize=fontSize+"px";
+}
+
+steps.forEach((step,index)=>{
+  const option=document.createElement("option");
+  option.value=index;
+  option.textContent=`${index+1}. ${step.title}`;
+  $("jump").appendChild(option);
+});
+
+$("done").addEventListener("change",()=>{
+  if($("done").checked){
+    completed.add(current);
+  }else{
+    completed.delete(current);
+  }
+
+  $("stepCount").textContent=
+    `Paso ${current+1} de ${steps.length} · ${completed.size} practicados`;
+});
+
+// ===================================================
+// CRONÓMETRO
+// Presentación: 2 minutos según documento.
+// Otros bloques: tiempo transcurrido.
+// ===================================================
+
+function updateTimer(){
+
+  const value=limit===null?elapsed:remaining;
+  const minutes=Math.floor(value/60);
+  const seconds=value%60;
+
+  $("timer").textContent=
+    String(minutes).padStart(2,"0")+":"+
+    String(seconds).padStart(2,"0");
+
+  $("timer").classList.toggle(
+    "expired",limit!==null && remaining===0
+  );
+}
+
+function startTimer(){
+
+  if(timerHandle!==null)return;
+  if(limit!==null && remaining===0)return;
+
+  timerHandle=setInterval(()=>{
+
+    if(limit===null){
+      elapsed++;
+    }else{
+      remaining=Math.max(0,remaining-1);
+      if(remaining===0)pauseTimer();
+    }
+
+    updateTimer();
+
+  },1000);
+}
+
+function pauseTimer(){
+  clearInterval(timerHandle);
+  timerHandle=null;
+}
+
+function resetTimer(){
+  pauseTimer();
+
+  limit=steps[current].block===0?120:null;
+  remaining=limit===null?0:limit;
+  elapsed=0;
+
+  updateTimer();
+}
+
+// ===================================================
+// LECTURA EN VOZ ALTA
+// ===================================================
+
+function speak(){
+
+  if(!("speechSynthesis" in window)){
+    alert("Este navegador no admite lectura por voz.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance=new SpeechSynthesisUtterance(
+    steps[current].text
+  );
+
+  utterance.lang="es-PE";
+  utterance.rate=.92;
+  utterance.pitch=1;
+
+  const voices=window.speechSynthesis.getVoices();
+
+  const spanish=voices.find(v=>v.lang==="es-PE")||
+    voices.find(v=>v.lang.startsWith("es"));
+
+  if(spanish)utterance.voice=spanish;
+
+  utterance.onstart=animateGesture;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopAudio(){
+  if("speechSynthesis" in window){
+    window.speechSynthesis.cancel();
+  }
+}
+
+// ===================================================
+// TECLADO
+// ===================================================
+
+document.addEventListener("keydown",event=>{
+
+  if(["INPUT","SELECT","BUTTON"].includes(
+    document.activeElement.tagName
+  ))return;
+
+  if(event.key==="ArrowRight")move(1);
+  if(event.key==="ArrowLeft")move(-1);
+
+});
+
+// INICIO
+
+drawPose(poses[0]);
+resetTimer();
+render();
+
+</script>
+</body>
+</html>
